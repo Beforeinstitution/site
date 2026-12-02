@@ -418,6 +418,22 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
   #s-patron2 .enroll-done{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink);margin-top:24px;padding-top:16px;border-top:var(--rule-ink-soft);line-height:1.7;}
   #s-patron2 .enroll-error{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--oxide);margin-top:14px;line-height:1.6;}
   #s-patron2 #enroll.armed .enroll-open{opacity:.32;pointer-events:none;}
+  #s-contribute .enroll-form{margin-top:26px;opacity:0;transform:translateY(-4px);max-height:0;overflow:hidden;transition:opacity .22s ease, transform .22s ease, max-height .34s ease;}
+  #s-contribute .enroll-form.show{opacity:1;transform:none;max-height:680px;}
+  #s-contribute .enroll-field{margin-bottom:22px;}
+  #s-contribute .enroll-label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin:0 0 11px;}
+  #s-contribute .enroll-label .opt{color:var(--stone);}
+  #s-contribute .enroll-input{width:100%;font-family:var(--mono);font-size:13.5px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:10px 2px;outline:none;}
+  #s-contribute .enroll-input::placeholder,#s-contribute .enroll-msg::placeholder{color:var(--stone);}
+  #s-contribute .enroll-input:focus{border-bottom-color:var(--oxide);}
+  #s-contribute .enroll-msg{width:100%;font-family:var(--mono);font-size:13.5px;line-height:1.6;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;padding:12px;outline:none;resize:vertical;}
+  #s-contribute .enroll-msg:focus{border-color:var(--oxide);}
+  #s-contribute .enroll-actions{margin-top:2px;}
+  #s-contribute .enroll-submit{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;cursor:pointer;display:inline-flex;align-items:center;gap:.6em;padding:10px 0;white-space:nowrap;}
+  #s-contribute .enroll-submit:hover{gap:1.1em;}
+  #s-contribute .enroll-done{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink);margin-top:24px;padding-top:16px;border-top:var(--rule-ink-soft);line-height:1.7;}
+  #s-contribute .enroll-error{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--oxide);margin-top:14px;line-height:1.6;}
+  #s-contribute #propose.armed .enroll-open{opacity:.32;pointer-events:none;}
 </style>
 <script id="d-block-js">
   document.addEventListener('DOMContentLoaded',function(){
@@ -428,6 +444,10 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
       requestAnimationFrame(function(){f.classList.add('show');});var em=document.getElementById('enroll-email');
       if(em)setTimeout(function(){em.focus();},240);});
     if(f)f.addEventListener('submit',function(e){e.preventDefault();var err=document.getElementById('enroll-error');if(err)err.hidden=true;var btn=f.querySelector('.enroll-submit');if(btn)btn.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(r.ok){f.classList.remove('show');setTimeout(function(){f.hidden=true;d.hidden=false;},200);}else{if(btn)btn.disabled=false;if(err)err.hidden=false;}}).catch(function(){if(btn)btn.disabled=false;if(err)err.hidden=false;});});
+    var pt=document.getElementById('propose-trigger'),pf=document.getElementById('propose-form'),pd=document.getElementById('propose-done'),pw=document.getElementById('propose');
+    if(pt)pt.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pt.click();}});
+    if(pt)pt.addEventListener('click',function(e){e.preventDefault();pw.classList.add('armed');pf.hidden=false;requestAnimationFrame(function(){pf.classList.add('show');});var pe=document.getElementById('propose-email');if(pe)setTimeout(function(){pe.focus();},240);});
+    if(pf)pf.addEventListener('submit',function(e){e.preventDefault();var perr=document.getElementById('propose-error');if(perr)perr.hidden=true;var pb=pf.querySelector('.enroll-submit');if(pb)pb.disabled=true;fetch(pf.action,{method:'POST',body:new FormData(pf),headers:{'Accept':'application/json'}}).then(function(r){if(r.ok){pf.classList.remove('show');setTimeout(function(){pf.hidden=true;pd.hidden=false;},200);}else{if(pb)pb.disabled=false;if(perr)perr.hidden=false;}}).catch(function(){if(pb)pb.disabled=false;if(perr)perr.hidden=false;});});
   });
 </script>
 
@@ -981,10 +1001,30 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
         <p>Works accepted into The Darkness Collection may be preserved as Bitcoin-native digital artifacts and entered into the Collection Register maintained by Before Institution.</p>
         <p>The collection remains publicly viewable.</p>
         <p class="closing">A work enters the collection only when a work warrants preservation.</p>
-        <div class="contrib-propose">
+        <div class="contrib-propose" id="propose">
           <div class="prop-label">Propose a work for consideration</div>
-          <p>Write to <a class="mail" href="mailto:submissions@beforeinstitution.org">submissions@beforeinstitution.org</a> with a brief description of the work, its relationship to the field of darkness, the form it takes, and links or images by which it can be seen.</p>
+          <p>Submit a brief description of the work, its relationship to the field of darkness, the form it takes, and links or images by which it can be seen.</p>
           <p>Each proposal will be carefully reviewed and considered accordingly.</p>
+          <div style="margin-top:22px;">
+            <a class="underline-link enroll-open" id="propose-trigger" role="button" tabindex="0">Propose a work <span class="arrow">&rarr;</span></a>
+          </div>
+          <form class="enroll-form" id="propose-form" action="https://formspree.io/f/mwlppjqn" method="POST" hidden>
+            <input type="hidden" name="_subject" value="Darkness Collection &mdash; Work Proposal">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+            <div class="enroll-field">
+              <label class="enroll-label" for="propose-email">Your email</label>
+              <input class="enroll-input" id="propose-email" name="email" type="email" required placeholder="name@domain" autocomplete="email">
+            </div>
+            <div class="enroll-field">
+              <label class="enroll-label" for="propose-msg">The work</label>
+              <textarea class="enroll-msg" id="propose-msg" name="message" rows="4" required placeholder="Description, relationship to the field of darkness, the form it takes, and links or images by which it can be seen."></textarea>
+            </div>
+            <div class="enroll-actions">
+              <button class="enroll-submit" type="submit">Send proposal <span class="arrow">&rarr;</span></button>
+            </div>
+            <div class="enroll-error" id="propose-error" hidden>The proposal didn&rsquo;t send. Please try again.</div>
+          </form>
+          <div class="enroll-done" id="propose-done" hidden>Received. Each proposal is carefully reviewed; a reply follows if the work is taken forward.</div>
         </div>
         <div class="contrib-foot"><a class="underline-link" data-view="collection" style="cursor:pointer;">Return to Collection <span class="arrow">&rarr;</span></a></div>
       </div>
@@ -1297,7 +1337,7 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
         <span class="sig-role">Founder, Before Institution</span>
       </div>
       <div class="note-corr">
-        <a href="mailto:inquiry@beforeinstitution.org?subject=Private%20Correspondence%20%E2%80%94%20Before%20Institution">Private Correspondence</a>
+        <a class="pc-mail" id="pc-mail">Private Correspondence</a>
       </div>
     </div>
 <div class="inq-foot">
@@ -1566,8 +1606,6 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
     <div class="foot-col">
       <h4>Observe</h4>
       <a class="ext" href="#" onclick="return false;">Instagram</a>
-      <a class="ext" href="#" onclick="return false;">Threads</a>
-      <a class="ext" href="https://x.com/BeforeInstitute" target="_blank" rel="noopener">X</a>
       <a data-view="rss" style="cursor:pointer;">Before Institution RSS</a>
     </div>
     <div class="foot-col">
@@ -1655,9 +1693,12 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
 
   // live UTC clock
   function tick(){
-    var d = new Date();
-    function p(n){return (n<10?'0':'')+n;}
-    document.getElementById('utc').textContent = p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
+    try{
+      var el = document.getElementById('utc'); if(!el) return;
+      var d = new Date();
+      function p(n){return (n<10?'0':'')+n;}
+      el.textContent = p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
+    }catch(_){}
   }
   tick(); setInterval(tick,1000);
   (function(){
@@ -1669,6 +1710,12 @@ figure.pat-plate figcaption,figure.patB-plate figcaption{font-family:var(--mono)
     a.href='mailto:'+addr+'?subject='+encodeURIComponent('Cultural Commission \u2014 Inquiry');
     a.textContent=addr;
     el.appendChild(a);
+  })();
+  (function(){
+    var el=document.getElementById('pc-mail'); if(!el) return;
+    var u='inquiry', d=['beforeinstitution','org'].join('.');
+    var addr=u+String.fromCharCode(64)+d;
+    el.setAttribute('href','mailto:'+addr+'?subject='+encodeURIComponent('Private Correspondence \u2014 Before Institution'));
   })();
 })();
 </script>
